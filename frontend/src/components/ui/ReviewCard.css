@@ -1,0 +1,15 @@
+.review-card {
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+  background: var(--color-background);
+  box-shadow: none;
+  border: 1px solid var(--color-border);
+}
+
+.text-warning {
+  color: var(--color-warning);
+}
+
+.review-comment {
+  font-style: italic;
+}

@@ -1,0 +1,10 @@
+.auth-card {
+  width: 100%;
+  max-width: 450px;
+  margin: var(--space-xl) auto;
+  padding: var(--space-2xl);
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}

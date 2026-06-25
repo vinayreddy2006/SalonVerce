@@ -1,0 +1,44 @@
+.service-card {
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.service-info {
+  flex: 1;
+  padding-right: var(--space-md);
+}
+
+.text-sm {
+  font-size: 0.85rem;
+}
+
+.mb-xs {
+  margin-bottom: var(--space-xs);
+}
+
+.service-desc {
+  font-size: 0.95rem;
+}
+
+.service-action {
+  min-width: 80px;
+}
+
+.service-price {
+  font-size: 1.25rem;
+  color: var(--color-primary);
+}
+
+@media (max-width: 500px) {
+  .service-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-md);
+  }
+  
+  .service-action {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
