@@ -84,6 +84,14 @@ const salonSchema = new mongoose.Schema({
     type: String,
     enum: ['pending', 'approved', 'rejected'],
     default: 'pending'
+  },
+  isActive: {
+    type: Boolean,
+    default: true
+  },
+  amenities: {
+    type: [String],
+    default: []
   }
 }, {
   timestamps: true,

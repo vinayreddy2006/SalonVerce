@@ -78,6 +78,19 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleDeleteSalon = async (salonId) => {
+    if (window.confirm('Are you absolutely sure you want to delete this salon? This action cannot be undone.')) {
+      try {
+        await api.delete(`/salons/${salonId}`);
+        fetchDashboardData();
+        showToast('Salon deleted successfully.');
+      } catch (error) {
+        console.error('Error deleting salon', error);
+        showToast('Failed to delete salon.');
+      }
+    }
+  };
+
   const showToast = (msg) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(''), 3000);
@@ -251,13 +264,25 @@ const AdminDashboard = () => {
                       <td>{salon.owner?.name}</td>
                       <td>{salon.address?.city}</td>
                       <td>
-                        <button 
-                          onClick={() => openConfirmDialog(salon._id, salon.name, 'rejected')} 
-                          className="btn-icon text-danger" 
-                          title="Revoke Approval"
-                        >
-                          Revoke
-                        </button>
+                        <div className="d-flex gap-xs">
+                          <button 
+                            onClick={() => openConfirmDialog(salon._id, salon.name, 'rejected')} 
+                            className="btn-icon text-warning" 
+                            title="Suspend/Revoke Approval"
+                          >
+                            Suspend
+                          </button>
+                          <a href={`/dashboard/owner/salon/${salon._id}/edit`} className="btn-icon text-primary" title="Edit Salon">
+                            Edit
+                          </a>
+                          <button 
+                            onClick={() => handleDeleteSalon(salon._id)} 
+                            className="btn-icon text-danger" 
+                            title="Delete Salon"
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}

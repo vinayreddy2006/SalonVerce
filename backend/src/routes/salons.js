@@ -9,6 +9,7 @@ import {
 } from '../controllers/salons.js';
 
 import { protect, authorize } from '../middleware/auth.js';
+import upload from '../config/cloudinary.js';
 
 // Re-route into other resource routers if needed (e.g., /api/salons/:salonId/services)
 import serviceRouter from './services.js';
@@ -26,12 +27,12 @@ router.get('/me', protect, authorize('owner'), getMySalons);
 router
   .route('/')
   .get(getSalons)
-  .post(protect, authorize('owner', 'admin'), createSalon);
+  .post(protect, authorize('owner', 'admin'), upload.array('images', 5), createSalon);
 
 router
   .route('/:id')
   .get(getSalon)
-  .put(protect, authorize('owner', 'admin'), updateSalon)
+  .put(protect, authorize('owner', 'admin'), upload.array('images', 5), updateSalon)
   .delete(protect, authorize('owner', 'admin'), deleteSalon);
 
 export default router;

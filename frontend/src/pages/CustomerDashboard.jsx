@@ -8,6 +8,7 @@ const CustomerDashboard = () => {
   const { user } = useAuth();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('upcoming');
 
   useEffect(() => {
     const fetchBookings = async () => {
@@ -40,6 +41,9 @@ const CustomerDashboard = () => {
 
   if (loading) return <Spinner />;
 
+  const upcomingBookings = bookings.filter(b => ['Pending', 'Confirmed', 'In Progress'].includes(b.status));
+  const historyBookings = bookings.filter(b => ['Completed', 'Cancelled', 'Rejected'].includes(b.status));
+
   return (
     <div className="page-container container">
       <div className="dashboard-header mb-xl">
@@ -47,10 +51,22 @@ const CustomerDashboard = () => {
         <p className="text-muted">Manage your salon appointments</p>
       </div>
 
+      <div className="dashboard-tabs d-flex gap-sm mb-lg border-b pb-sm">
+        <button 
+          className={`tab-btn ${activeTab === 'upcoming' ? 'active' : ''}`}
+          onClick={() => setActiveTab('upcoming')}
+        >Upcoming Bookings</button>
+        <button 
+          className={`tab-btn ${activeTab === 'history' ? 'active' : ''}`}
+          onClick={() => setActiveTab('history')}
+        >Booking History</button>
+      </div>
+
       <div className="dashboard-content">
         <div className="card">
-          <h2 className="mb-md">Your Bookings</h2>
-          {bookings.length > 0 ? (
+          <h2 className="mb-md">{activeTab === 'upcoming' ? 'Upcoming Appointments' : 'Past Appointments'}</h2>
+          
+          {(activeTab === 'upcoming' ? upcomingBookings : historyBookings).length > 0 ? (
             <div className="table-responsive">
               <table className="dashboard-table">
                 <thead>
@@ -60,11 +76,11 @@ const CustomerDashboard = () => {
                     <th>Date</th>
                     <th>Time</th>
                     <th>Status</th>
-                    <th>Actions</th>
+                    {activeTab === 'upcoming' && <th>Actions</th>}
                   </tr>
                 </thead>
                 <tbody>
-                  {bookings.map(booking => (
+                  {(activeTab === 'upcoming' ? upcomingBookings : historyBookings).map(booking => (
                     <tr key={booking._id}>
                       <td>{booking.salon?.name}</td>
                       <td>{booking.service?.name}</td>
@@ -75,23 +91,27 @@ const CustomerDashboard = () => {
                           {booking.status}
                         </span>
                       </td>
-                      <td>
-                        {['Pending', 'Confirmed'].includes(booking.status) && (
-                          <button 
-                            className="btn btn-outline btn-sm"
-                            onClick={() => handleCancel(booking._id)}
-                          >
-                            Cancel
-                          </button>
-                        )}
-                      </td>
+                      {activeTab === 'upcoming' && (
+                        <td>
+                          {['Pending', 'Confirmed'].includes(booking.status) && (
+                            <button 
+                              className="btn btn-outline btn-sm text-danger"
+                              onClick={() => handleCancel(booking._id)}
+                            >
+                              Cancel
+                            </button>
+                          )}
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           ) : (
-            <p className="text-muted">You have no bookings yet.</p>
+            <p className="text-muted">
+              {activeTab === 'upcoming' ? 'You have no upcoming bookings.' : 'You have no past bookings.'}
+            </p>
           )}
         </div>
       </div>

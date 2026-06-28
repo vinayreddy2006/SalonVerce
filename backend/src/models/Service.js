@@ -18,7 +18,7 @@ const serviceSchema = new mongoose.Schema({
   category: {
     type: String,
     required: [true, 'Please add a category'],
-    enum: ['Haircut', 'Hair Styling', 'Coloring', 'Makeup', 'Facial', 'Nails', 'Massage', 'Waxing', 'Grooming', 'Other']
+    enum: ['Haircut', 'Hair Styling', 'Coloring', 'Makeup', 'Facial', 'Nails', 'Massage', 'Waxing', 'Grooming', 'Hair Spa', 'Beard Styling', 'Pedicure', 'Bridal Makeup', 'Other', 'Hair', 'Skincare', 'Spa']
   },
   price: {
     type: Number,
@@ -31,6 +31,10 @@ const serviceSchema = new mongoose.Schema({
   image: {
     type: String,
     default: 'no-photo.jpg'
+  },
+  isActive: {
+    type: Boolean,
+    default: true
   }
 }, {
   timestamps: true

@@ -131,10 +131,19 @@ export const createSalon = async (req, res, next) => {
     // Ensure default status is pending
     req.body.status = 'pending';
 
-    // Check if user already published a salon (limit 1 per owner)
-    const publishedSalon = await Salon.findOne({ owner: req.user.id });
-    if (publishedSalon && req.user.role !== 'admin') {
-      return next(new ErrorResponse('The user already has a salon', 400));
+    // Handle JSON fields if sent from FormData
+    if (req.body.address && typeof req.body.address === 'string') {
+      req.body.address = JSON.parse(req.body.address);
+    }
+    if (req.body.openingHours && typeof req.body.openingHours === 'string') {
+      req.body.openingHours = JSON.parse(req.body.openingHours);
+    }
+
+    // Handle Image Uploads
+    if (req.files && req.files.length > 0) {
+      req.body.images = req.files.map(file => file.path);
+    } else {
+      req.body.images = ['https://images.unsplash.com/photo-1521590838726-1e1d4d0397ee?q=80&w=800&auto=format&fit=crop'];
     }
 
     const salon = await Salon.create(req.body);
@@ -153,9 +162,10 @@ export const createSalon = async (req, res, next) => {
     if (adminUser) {
       await Notification.create({
         user: adminUser._id,
-        title: 'New Salon Registration Request',
-        message: `${salon.name} is awaiting your approval.`,
-        type: 'salon'
+        title: 'New Salon Registration',
+        message: `${req.user.name} has submitted a new salon "${salon.name}" for approval.`,
+        type: 'salon',
+        link: '/dashboard/admin'
       });
     }
 
@@ -182,6 +192,19 @@ export const updateSalon = async (req, res, next) => {
     // Make sure user is salon owner
     if (salon.owner.toString() !== req.user.id && req.user.role !== 'admin') {
       return next(new ErrorResponse(`User ${req.user.id} is not authorized to update this salon`, 401));
+    }
+
+    // Handle JSON fields if sent from FormData
+    if (req.body.address && typeof req.body.address === 'string') {
+      req.body.address = JSON.parse(req.body.address);
+    }
+    if (req.body.openingHours && typeof req.body.openingHours === 'string') {
+      req.body.openingHours = JSON.parse(req.body.openingHours);
+    }
+
+    // Handle Image Uploads (Append to existing or replace depending on logic. Let's just append or replace if new ones exist)
+    if (req.files && req.files.length > 0) {
+      req.body.images = req.files.map(file => file.path);
     }
 
     salon = await Salon.findByIdAndUpdate(req.params.id, req.body, {

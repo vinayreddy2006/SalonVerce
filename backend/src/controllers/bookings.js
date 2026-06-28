@@ -139,7 +139,8 @@ export const addBooking = async (req, res, next) => {
       user: salon.owner,
       title: 'New Booking Received',
       message: `${booking.user.name} has booked ${service.name} on ${new Date(booking.date).toLocaleDateString()} at ${booking.timeSlot}.`,
-      type: 'booking'
+      type: 'booking',
+      link: '/dashboard/owner'
     });
 
     res.status(201).json({
@@ -170,14 +171,15 @@ export const updateBooking = async (req, res, next) => {
     booking = await Booking.findByIdAndUpdate(req.params.id, { status: req.body.status }, {
       new: true,
       runValidators: true
-    }).populate('user', 'name');
+    }).populate('user', 'name email').populate('salon', 'name owner');
 
     // Notify Customer
     await Notification.create({
       user: booking.user._id,
       title: 'Booking Status Updated',
       message: `Your appointment at ${booking.salon.name} is now ${req.body.status}.`,
-      type: 'booking'
+      type: 'booking',
+      link: '/dashboard/customer'
     });
 
     res.status(200).json({
@@ -212,7 +214,7 @@ export const cancelBooking = async (req, res, next) => {
     booking = await Booking.findByIdAndUpdate(req.params.id, { status: 'Cancelled' }, {
       new: true,
       runValidators: true
-    }).populate('user', 'email name');
+    }).populate('user', 'email name').populate('salon', 'name owner');
 
     // Send Cancellation Email
     await sendEmail({
@@ -227,7 +229,8 @@ export const cancelBooking = async (req, res, next) => {
       user: booking.user._id,
       title: 'Booking Cancelled',
       message: `Your booking at ${booking.salon.name} has been cancelled.`,
-      type: 'booking'
+      type: 'booking',
+      link: '/dashboard/customer'
     });
 
     // Notify Owner
@@ -235,7 +238,8 @@ export const cancelBooking = async (req, res, next) => {
       user: booking.salon.owner,
       title: 'Booking Cancelled',
       message: `A booking for ${booking.user.name} has been cancelled.`,
-      type: 'booking'
+      type: 'booking',
+      link: '/dashboard/owner'
     });
 
     res.status(200).json({

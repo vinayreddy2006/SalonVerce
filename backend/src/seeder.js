@@ -5,6 +5,7 @@ import Salon from './models/Salon.js';
 import Service from './models/Service.js';
 import Booking from './models/Booking.js';
 import Review from './models/Review.js';
+import Notification from './models/Notification.js';
 import connectDB from './config/db.js';
 
 dotenv.config();
@@ -19,6 +20,7 @@ const importData = async () => {
     await Service.deleteMany();
     await Booking.deleteMany();
     await Review.deleteMany();
+    await Notification.deleteMany();
 
     console.log('Data Destroyed...');
 
@@ -268,6 +270,7 @@ const destroyData = async () => {
     await Service.deleteMany();
     await Booking.deleteMany();
     await Review.deleteMany();
+    await Notification.deleteMany();
 
     console.log('Data Destroyed!');
     process.exit();

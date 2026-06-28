@@ -7,6 +7,7 @@ const AddSalon = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [images, setImages] = useState([]);
   
   const [formData, setFormData] = useState({
     name: '',
@@ -60,14 +61,21 @@ const AddSalon = () => {
     setError('');
 
     try {
-      // In a real app, images would be uploaded to S3/Cloudinary first
-      // For MVP, we provide a default image if none provided
-      const submissionData = {
-        ...formData,
-        images: ['https://images.unsplash.com/photo-1521590838726-1e1d4d0397ee?q=80&w=800&auto=format&fit=crop']
-      };
+      const formDataObj = new FormData();
+      formDataObj.append('name', formData.name);
+      formDataObj.append('description', formData.description);
+      formDataObj.append('phone', formData.phone);
+      formDataObj.append('email', formData.email);
+      formDataObj.append('address', JSON.stringify(formData.address));
+      formDataObj.append('openingHours', JSON.stringify(formData.openingHours));
+      
+      Array.from(images).forEach((file) => {
+        formDataObj.append('images', file);
+      });
 
-      await api.post('/salons', submissionData);
+      await api.post('/salons', formDataObj, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
       navigate('/dashboard/owner');
     } catch (err) {
       setError(err.response?.data?.error || err.response?.data?.message || 'Failed to register salon');
@@ -108,6 +116,18 @@ const AddSalon = () => {
               <label className="form-label">Business Email *</label>
               <input type="email" name="email" className="form-input" required value={formData.email} onChange={handleChange} />
             </div>
+          </div>
+
+          <div className="form-group mb-xl">
+            <label className="form-label">Salon Images (Max 5)</label>
+            <input 
+              type="file" 
+              multiple 
+              accept="image/*" 
+              className="form-input" 
+              onChange={(e) => setImages(e.target.files)} 
+            />
+            <p className="text-muted text-xs mt-xs">Upload gallery images to showcase your salon.</p>
           </div>
 
           <h3 className="mb-sm mt-lg">Address</h3>

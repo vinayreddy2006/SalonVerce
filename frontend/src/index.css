@@ -1,14 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 :root {
-  /* LIGHT THEME (Blue) */
-  --color-primary: #2563eb;       /* Blue 600 */
-  --color-primary-dark: #1d4ed8;  /* Blue 700 */
-  --color-primary-light: #60a5fa; /* Blue 400 */
+  --color-primary: #f97316;       /* Orange 500 */
+  --color-primary-dark: #ea580c;  /* Orange 600 */
+  --color-primary-light: #fb923c; /* Orange 400 */
   --color-secondary: #0f172a;     /* Slate 900 */
-  --color-accent: #f59e0b;        /* Amber 500 */
+  --color-accent: #facc15;        /* Yellow 400 */
   
-  --color-background: #f8fafc;    /* Slate 50 */
+  --color-background: #f8fafc;    /* Slate 50 for a clean modern SaaS look */
   --color-surface: #ffffff;
   --color-border: #e2e8f0;        /* Slate 200 */
   
@@ -48,19 +47,19 @@
 
 [data-theme='dark'] {
   /* DARK THEME */
-  --color-primary: #3b82f6;       /* Blue 500 */
-  --color-primary-dark: #60a5fa;  /* Blue 400 */
-  --color-primary-light: #2563eb; /* Blue 600 */
-  --color-secondary: #f8fafc;     /* Slate 50 */
-  --color-accent: #fbbf24;        /* Amber 400 */
+  --color-primary: #f97316;       /* Orange 500 */
+  --color-primary-dark: #fb923c;  /* Orange 400 */
+  --color-primary-light: #ea580c; /* Orange 600 */
+  --color-secondary: #fff7ed;     /* Orange 50 */
+  --color-accent: #facc15;        /* Yellow 400 */
   
-  --color-background: #0f172a;    /* Slate 900 */
-  --color-surface: #1e293b;       /* Slate 800 */
-  --color-border: #334155;        /* Slate 700 */
+  --color-background: #0c0a09;    /* Stone 950 */
+  --color-surface: #1c1917;       /* Stone 900 */
+  --color-border: #292524;        /* Stone 800 */
   
   --color-text-main: #f8fafc;     /* Slate 50 */
-  --color-text-muted: #94a3b8;    /* Slate 400 */
-  --color-text-inverse: #0f172a;
+  --color-text-muted: #a8a29e;    /* Stone 400 */
+  --color-text-inverse: #0c0a09;
   
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.4);

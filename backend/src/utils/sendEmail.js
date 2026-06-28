@@ -1,33 +1,44 @@
-import nodemailer from 'nodemailer';
-
 const sendEmail = async (options) => {
   try {
     // Check if Brevo credentials exist
-    if (!process.env.BREVO_SMTP_USER || !process.env.BREVO_SMTP_PASS) {
+    if (!process.env.BREVO_API_KEY) {
       console.log(`[Email Simulation] To: ${options.email}, Subject: ${options.subject}`);
       console.log(`[Email Simulation] HTML: ${options.html}`);
-      return; // Skip actual sending without crashing
+      return; // Skip actual sending if no key
     }
 
-    const transporter = nodemailer.createTransport({
-      host: process.env.BREVO_SMTP_HOST,
-      port: process.env.BREVO_SMTP_PORT,
-      secure: false, // true for 465, false for other ports
-      auth: {
-        user: process.env.BREVO_SMTP_USER,
-        pass: process.env.BREVO_SMTP_PASS,
+    const payload = {
+      sender: {
+        name: process.env.BREVO_SENDER_NAME || 'SalonVerse',
+        email: process.env.BREVO_SENDER_EMAIL,
       },
-    });
-
-    const message = {
-      from: `${process.env.BREVO_SENDER_NAME} <${process.env.BREVO_SENDER_EMAIL}>`,
-      to: options.email,
+      to: [
+        {
+          email: options.email,
+        },
+      ],
       subject: options.subject,
-      html: options.html,
+      htmlContent: options.html,
     };
 
-    const info = await transporter.sendMail(message);
-    console.log('Message sent: %s', info.messageId);
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'api-key': process.env.BREVO_API_KEY,
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error('Brevo API Error:', errorData);
+      throw new Error(`Email sending failed: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    console.log('Message sent via Brevo API: %s', data.messageId);
   } catch (error) {
     console.error('Email could not be sent:', error.message);
     // Don't throw error to prevent application from crashing

@@ -80,7 +80,29 @@ const SalonDetails = () => {
 
       {/* Gallery / Hero */}
       <div className="salon-hero mb-xl">
-        <img src={salon.images[0]} alt={salon.name} className="salon-hero-img" />
+        <div 
+          className="hero-main-img" 
+          style={{ 
+            backgroundImage: `url(${salon.images?.[0]})`, 
+            height: '400px', 
+            backgroundSize: 'cover', 
+            backgroundPosition: 'center', 
+            borderRadius: '1rem', 
+            marginBottom: '1rem' 
+          }}
+        ></div>
+        {salon.images?.length > 1 && (
+          <div className="hero-thumbnails d-flex gap-sm overflow-x-auto pb-sm">
+            {salon.images.slice(1).map((img, idx) => (
+              <img 
+                key={idx} 
+                src={img} 
+                alt={`${salon.name} Gallery ${idx + 1}`} 
+                style={{ height: '100px', width: '150px', objectFit: 'cover', borderRadius: '0.5rem', flexShrink: 0 }} 
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Info Section */}

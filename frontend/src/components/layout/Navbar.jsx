@@ -3,10 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import api from '../../utils/api';
-import { Scissors, User, LogOut, Sun, Moon, Bell, Check } from 'lucide-react';
+import { Scissors, User, LogOut, Sun, Moon, Bell, Check, Menu } from 'lucide-react';
 import './Navbar.css';
 
-const Navbar = () => {
+const Navbar = ({ toggleSidebar }) => {
   const { user, logout, notifications, fetchNotifications } = useAuth();
   const { isDarkMode, toggleTheme } = useTheme();
   const navigate = useNavigate();
@@ -14,13 +14,7 @@ const Navbar = () => {
   const dropdownRef = useRef(null);
 
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setShowNotifications(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    // Dropdown logic removed since we navigate directly
   }, []);
 
   const handleLogout = () => {
@@ -50,13 +44,22 @@ const Navbar = () => {
 
   return (
     <nav className="navbar">
-      <div className="container navbar-container">
-        <Link to="/" className="navbar-logo d-flex align-center gap-sm">
-          <Scissors className="logo-icon" />
-          <span className="font-bold">SalonVerse</span>
-        </Link>
-        <div className="navbar-links d-flex align-center gap-md">
-          <Link to="/salons" className="nav-link">Salons</Link>
+      <div className="container navbar-container" style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+        {user ? (
+          <div className="d-flex align-center gap-sm">
+            <button className="btn-icon d-md-none" onClick={toggleSidebar}>
+              <Menu size={24} />
+            </button>
+            <span className="font-semibold text-muted d-none d-md-block">Dashboard</span>
+          </div>
+        ) : (
+          <Link to="/" className="navbar-logo d-flex align-center gap-sm">
+            <Scissors className="logo-icon" />
+            <span className="font-bold">SalonVerse</span>
+          </Link>
+        )}
+        <div className="navbar-links d-flex align-center gap-md ml-auto">
+          {!user && <Link to="/salons" className="nav-link">Salons</Link>}
           <Link to="/ai-assistant" className="nav-link">AI Assistant</Link>
           
           <button onClick={toggleTheme} className="theme-toggle-btn d-flex align-center justify-center">
@@ -65,53 +68,13 @@ const Navbar = () => {
 
           {user ? (
             <div className="user-menu d-flex align-center gap-md">
-              <div className="notification-wrapper" ref={dropdownRef}>
-                <button 
-                  className="notification-btn"
-                  onClick={() => setShowNotifications(!showNotifications)}
-                >
-                  <Bell size={20} />
-                  {unreadCount > 0 && <span className="notification-badge">{unreadCount}</span>}
-                </button>
-                
-                {showNotifications && (
-                  <div className="notification-dropdown card">
-                    <div className="d-flex justify-between align-center mb-sm border-b pb-xs">
-                      <h3 className="text-sm m-0">Notifications</h3>
-                      {unreadCount > 0 && (
-                        <button className="btn-link text-xs text-primary" onClick={markAllAsRead}>
-                          Mark all as read
-                        </button>
-                      )}
-                    </div>
-                    <div className="notification-list">
-                      {notifications?.length > 0 ? (
-                        notifications.map(notif => (
-                          <div key={notif._id} className={`notification-item ${!notif.isRead ? 'unread' : ''}`}>
-                            <div className="notification-content">
-                              <p className="font-medium text-sm">{notif.title}</p>
-                              <p className="text-muted text-xs mt-xs">{notif.message}</p>
-                            </div>
-                            {!notif.isRead && (
-                              <button className="btn-icon text-success" onClick={() => markAsRead(notif._id)} title="Mark as read">
-                                <Check size={14} />
-                              </button>
-                            )}
-                          </div>
-                        ))
-                      ) : (
-                        <p className="text-muted text-sm text-center py-md">No notifications</p>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <Link to={`/dashboard/${user?.role}`} className="nav-link d-flex align-center gap-xs">
-                <User size={18} /> Dashboard
+              <Link to="/notifications" className="notification-btn" style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                <Bell size={20} />
+                {unreadCount > 0 && <span className="notification-badge">{unreadCount}</span>}
               </Link>
-              <button onClick={handleLogout} className="btn btn-outline d-flex align-center gap-xs">
-                <LogOut size={16} /> Logout
+              <div style={{ width: '1px', height: '24px', backgroundColor: 'var(--color-border)' }}></div>
+              <button onClick={handleLogout} className="btn-icon text-muted hover-text-danger d-flex align-center justify-center">
+                <LogOut size={18} />
               </button>
             </div>
           ) : (

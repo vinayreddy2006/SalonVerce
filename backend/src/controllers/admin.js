@@ -137,7 +137,8 @@ export const updateSalonStatus = async (req, res, next) => {
       user: salon.owner._id,
       title: `Salon Registration ${status === 'approved' ? 'Approved' : 'Rejected'}`,
       message: `Your salon ${salon.name} has been ${status}.`,
-      type: 'salon'
+      type: 'salon',
+      link: '/dashboard/owner'
     });
 
     res.status(200).json({
